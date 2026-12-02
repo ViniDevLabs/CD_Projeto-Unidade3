@@ -62,6 +62,19 @@ ERROS_DE_EXTRACAO = (
     zipfile.BadZipFile,
 )
 
+
+class FonteSemDados(ValueError):
+    """Arquivo íntegro, mas sem UCs residenciais utilizáveis (defeito do próprio arquivo publicado).
+
+    Exemplos: a UCBT_tab vazia (Coopera 2025), a subclasse sem nenhum valor residencial (Coprel
+    2017 e 2018) e um arquivo truncado, sem município nem subclasse (RGE 2018). Baixar e ler de novo
+    não muda o resultado; por isso a coleta registra o arquivo e não tenta outra vez.
+    """
+
+
+# Início da situação gravada no registro e no manifesto para esses arquivos
+SEM_DADOS = "sem dados na fonte"
+
 MESES = [f"kwh_{mes:02d}" for mes in range(1, 13)]
 CHAVE = ["cod_ibge", "mun_valido", "mun_bruto", "clas_sub"]
 METRICAS = [
@@ -419,7 +432,7 @@ def processar_bdgd(gdb: str, ano: int, codigos_ibge: set) -> pd.DataFrame:
     colunas = [campos[coluna] for coluna in OBRIGATORIAS + presentes]
     total = int(info.get("features") or -1)  # -1 = o arquivo não informa a quantidade
 
-    partes, lidos = [], 0
+    partes, lidos, subclasses = [], 0, pd.Series(dtype="int64")
     while total < 0 or lidos < total:
         resultado = ler_tabela(
             gdb,
@@ -435,6 +448,9 @@ def processar_bdgd(gdb: str, ano: int, codigos_ibge: set) -> pd.DataFrame:
             break
         bloco = pd.DataFrame(dict(zip(meta["fields"], dados, strict=True)))
         bloco.columns = [coluna.upper() for coluna in bloco.columns]
+        subclasses = subclasses.add(
+            texto(bloco["CLAS_SUB"]).fillna("").value_counts(), fill_value=0
+        )
         partes.append(agregar_bloco(bloco, ano))
         lidos += n
         print(f"\r   {camada} {br(lidos):>12} registros lidos", end="", flush=True)
@@ -443,14 +459,21 @@ def processar_bdgd(gdb: str, ano: int, codigos_ibge: set) -> pd.DataFrame:
     print()
 
     if not partes:
-        raise ValueError(f"a tabela {camada} não tem nenhuma linha")
+        raise FonteSemDados(f"a tabela {camada} não tem nenhuma linha")
     agregado = (
         pd.concat(partes)
         .groupby(["mun_bruto", "clas_sub"], as_index=False)
         .sum(min_count=1)
     )
     if agregado.empty:
-        raise ValueError("nenhuma unidade residencial encontrada no arquivo")
+        encontradas = ", ".join(
+            f"{subclasse or 'vazia'}: {br(n)}"
+            for subclasse, n in subclasses.sort_values(ascending=False).head(5).items()
+        )
+        raise FonteSemDados(
+            f"nenhuma UC com subclasse residencial (RE*) nas {br(lidos)} linhas da {camada}"
+            f" (subclasses: {encontradas})"
+        )
     invalidas = int(agregado.pop("n_dat_con_invalida").sum())
     if invalidas:
         print(

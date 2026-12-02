@@ -78,7 +78,11 @@ def montar_plano(args, sessao):
 
 
 def processado(titulo):
-    return bdgd.caminho_parcial(config.PASTA_BDGD_PARCIAIS, titulo).exists()
+    """Já tem o parcial ou já foi registrado como sem dados na fonte (não adianta baixar de novo)."""
+    pasta = config.PASTA_BDGD_PARCIAIS
+    return bdgd.caminho_parcial(pasta, titulo).exists() or bdgd.ler_registro(
+        pasta, titulo
+    )["status"].startswith(bdgd.SEM_DADOS)
 
 
 def mostrar_plano(sessao, plano, reprocessar):
@@ -134,6 +138,8 @@ def extrair_isolado(item, arquivo_zip):
                     config.PASTA_BDGD_PARCIAIS,
                 ).result()
             return
+        except bdgd.FonteSemDados:
+            raise  # o defeito está no arquivo publicado: outra tentativa daria o mesmo resultado
         except bdgd.ERROS_DE_EXTRACAO as erro:
             falhas.append(f"{type(erro).__name__}: {erro}")
             print(f"   falha na extração: {falhas[-1]}")
@@ -184,6 +190,9 @@ def coletar(sessao, plano, reprocessar):
                 )
             extrair_isolado(item, arquivo_zip)
             status = "ok"
+        except bdgd.FonteSemDados as erro:
+            print(f"   ARQUIVO SEM DADOS NA FONTE (não será baixado de novo): {erro}")
+            status = f"{bdgd.SEM_DADOS}: {erro}"
         except bdgd.ERROS_DE_EXTRACAO as erro:
             print(f"\n   ERRO na extração: {erro}")
             erros.append(f"{titulo}: {erro}")
@@ -237,14 +246,28 @@ def unificar(plano):
         f"{unificado['cod_ibge'].nunique()} municípios, "
         f"anos {sorted(unificado['ano'].unique().tolist())}"
     )
-    situacao = manifesto["status"].where(
-        manifesto["status"].isin(["ok", "pendente"]), "erro"
+    sem_dados = manifesto["status"].str.startswith(bdgd.SEM_DADOS)
+    situacao = (
+        manifesto["status"]
+        .where(manifesto["status"].isin(["ok", "pendente"]), "erro")
+        .mask(sem_dados, bdgd.SEM_DADOS)
     )
     print(
         f"   {config.ARQ_MANIFESTO_BDGD.relative_to(config.RAIZ)}: {len(manifesto)} arquivos "
         f"({', '.join(f'{n} {s}' for s, n in situacao.value_counts().items())})"
     )
     mostrar_cobertura(unificado)
+    if sem_dados.any():
+        print(
+            "\nArquivos sem dados na fonte (defeito do arquivo publicado; ficam fora das séries):"
+        )
+        motivos = manifesto.loc[sem_dados, "status"].str.removeprefix(
+            bdgd.SEM_DADOS + ": "
+        )
+        for titulo, motivo in zip(
+            manifesto.loc[sem_dados, "titulo"], motivos, strict=True
+        ):
+            print(f"   {titulo}: {motivo}")
     falhas = manifesto[situacao == "erro"]
     if not falhas.empty:
         print("\nArquivos com erro (rode de novo para tentar só estes e os pendentes):")
