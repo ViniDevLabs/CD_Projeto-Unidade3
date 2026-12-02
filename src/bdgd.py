@@ -213,11 +213,13 @@ def baixar_municipios_ibge(sessao):
             columns={
                 "municipio-id": "cod_ibge",
                 "municipio-nome": "nome",
+                "UF-id": "cod_uf",
                 "UF-sigla": "uf",
+                "UF-nome": "nome_uf",
                 "regiao-nome": "regiao",
             }
-        )[["cod_ibge", "nome", "uf", "regiao"]]
-        .astype({"cod_ibge": str})
+        )[["cod_ibge", "nome", "cod_uf", "uf", "nome_uf", "regiao"]]
+        .astype({"cod_ibge": str, "cod_uf": str})
         .sort_values("cod_ibge")
         .reset_index(drop=True)
     )

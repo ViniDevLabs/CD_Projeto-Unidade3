@@ -32,12 +32,21 @@ ARQ_IBGE = PASTA_RAW / "ibge_municipios.csv"
 ARQ_RESIDENCIAL = PASTA_INTERIM / "bdgd_residencial_municipio.csv.gz"
 ARQ_MANIFESTO_BDGD = PASTA_INTERIM / "bdgd_arquivos_usados.csv"
 
+PASTA_PROCESSED = PASTA_DADOS / "processed"
+PASTA_REPORTS = RAIZ / "reports"
+ARQ_SERIE_CAPITAIS = PASTA_PROCESSED / "serie_capitais.csv"
+ARQ_SERIE_UFS = PASTA_PROCESSED / "serie_ufs.csv"
+ARQ_COMPOSICAO_UF = PASTA_PROCESSED / "composicao_uf_ano.csv"
+ARQ_QUALIDADE = PASTA_REPORTS / "qualidade_preparacao.csv"
+
 # =============================================================================
 # Parâmetros da coleta
 # =============================================================================
 # Anos de referência da BDGD. Começa em 2017: os arquivos de 2016 usam o modelo antigo (M6), em que
 # as unidades consumidoras não informam o município. 2025 é o último ano publicado.
 ANOS_BDGD = list(range(2017, 2026))
+# Teste cego: o último ano, separado antes da exploração e avaliado uma única vez, no fim
+ANO_TESTE = 2025
 
 FOLGA_DISCO_GB = 2  # espaço livre mínimo preservado além do arquivo a baixar/extrair
 PAUSA_ENTRE_CONSULTAS = 0.5  # segundos entre consultas seguidas à API da ANEEL
