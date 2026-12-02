@@ -442,6 +442,8 @@ def processar_bdgd(gdb: str, ano: int, codigos_ibge: set) -> pd.DataFrame:
             break
     print()
 
+    if not partes:
+        raise ValueError(f"a tabela {camada} não tem nenhuma linha")
     agregado = (
         pd.concat(partes)
         .groupby(["mun_bruto", "clas_sub"], as_index=False)
