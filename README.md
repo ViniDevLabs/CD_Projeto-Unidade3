@@ -82,7 +82,20 @@ O projeto usa Python 3.14 e o [uv](https://docs.astral.sh/uv/). Todos os comando
    .venv/bin/jupyter nbconvert --execute --inplace notebooks/*.ipynb
    ```
 
-7. **App** (em desenvolvimento): `.venv/bin/streamlit run app/app.py`.
+7. **App em Streamlit:**
+
+   ```bash
+   .venv/bin/streamlit run app/app.py
+   ```
+
+   O app só lê os CSV de `data/processed/` e `reports/` e tem quatro páginas:
+
+   - **Visão geral:** a pergunta, os dados, como ler as métricas e a situação dos resultados.
+   - **Capitais e estados:** a série de cada unidade, com os meses inválidos, as previsões, o erro de validação e os indicadores por ano.
+   - **Comparação:** o ranking do MAPE e a comparação capital × UF.
+   - **Qualidade dos dados:** os meses válidos, as regras aplicadas e a composição das UFs.
+
+   Enquanto a modelagem não gera as métricas, as páginas mostram uma prévia com a referência sazonal. O ano de teste (2025) só aparece depois que o teste cego é avaliado.
 
 **Conferência da reprodução:** as saídas são determinísticas (linhas ordenadas, arredondamento fixo e gzip sem data). Rodar a preparação duas vezes deve dar o mesmo `sha256sum`:
 
@@ -122,6 +135,7 @@ As limitações dos modelos serão acrescentadas com os resultados.
 data/raw/           catálogo da BDGD e lista de municípios do IBGE
 data/interim/       agregado da coleta e manifesto dos arquivos usados
 data/processed/     séries das capitais e das UFs, composição das UFs e dicionário de dados
+app/                app em Streamlit (app.py, dados.py e uma página por arquivo em paginas/)
 notebooks/          um notebook por tópico
 reports/            relatório de qualidade (e, depois, as tabelas de resultados)
 src/                scripts do pipeline (config.py, bdgd.py, 1_coletar_bdgd.py, 2_preparar_series.py)
