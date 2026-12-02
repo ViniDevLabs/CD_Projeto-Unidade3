@@ -1,0 +1,14 @@
+# Dependências diretas do projeto. Algumas versões ficam fixadas; as demais são resolvidas no requirements.txt.
+# O requirements.txt (todas as dependências, inclusive as indiretas) é gerado a partir deste arquivo com:
+#   uv pip compile requirements.in -o requirements.txt
+requests==2.34.2   # API da ANEEL (ArcGIS) e downloads
+pandas==3.1.1      # tabelas e CSV
+pyogrio==0.13.0    # leitura dos arquivos .gdb da BDGD
+numpy==2.5.5       # cálculo numérico (log do alvo)
+scikit-learn       # modelos, validação e métricas
+scipy              # testes estatísticos (Wilcoxon)
+matplotlib==3.11.2 # gráficos
+seaborn            # gráficos estatísticos, como nas aulas
+streamlit          # app de apresentação dos resultados
+ipykernel          # executar os notebooks no venv
+nbconvert          # executar os notebooks pela linha de comando

@@ -1,0 +1,27 @@
+# Ambiente virtual (recriar com: uv venv && uv pip sync requirements.txt)
+.venv/
+
+# Arquivos gerados pelo Python e pelo Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.ruff_cache/
+
+# Dados brutos grandes e caches regeneráveis pela coleta
+# (o catálogo, a lista do IBGE e os agregados de data/interim SÃO versionados)
+data/raw/bdgd/
+data/interim/bdgd_parciais/
+*.gdb.zip
+*.part
+*.tmp
+*.extraido/
+
+# Segredos e configurações locais
+.env
+.env.*
+
+# Editores e sistema operacional
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
