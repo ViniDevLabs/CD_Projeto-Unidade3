@@ -1,0 +1,2 @@
+# Pastas com módulos do projeto, para o ruff separar os imports locais dos de terceiros
+src = [".", "src", "app"]
