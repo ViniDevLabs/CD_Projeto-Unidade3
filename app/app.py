@@ -17,6 +17,7 @@ st.set_page_config(
 
 pages = [
     st.Page("paginas/visao_geral.py", title="Visão geral", default=True),
+    st.Page("paginas/exploracao.py", title="Exploração"),
     st.Page("paginas/series.py", title="Capitais e estados"),
     st.Page("paginas/comparacao.py", title="Comparação"),
     st.Page("paginas/qualidade.py", title="Qualidade dos dados"),
