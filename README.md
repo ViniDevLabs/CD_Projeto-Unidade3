@@ -74,7 +74,14 @@ O projeto usa Python 3.14 e o [uv](https://docs.astral.sh/uv/). Todos os comando
    .venv/bin/python src/2_preparar_series.py
    ```
 
-5. **Modelagem e resultados** (em desenvolvimento): `src/3_modelar.py`, `src/3_modelar.py --teste` e `src/4_analisar_resultados.py`.
+5. **Modelagem e validação:**
+
+   ```bash
+   .venv/bin/python src/3_modelar.py
+   .venv/bin/python src/3_modelar.py --teste
+   ```
+
+   Sem `--teste`, o script roda só a validação (2022–2024) e os coeficientes do M1 (até 2024), sem ler 2025. A opção `--teste` avalia 2025 uma única vez, com o `alpha` travado na validação. A análise final (`src/4_analisar_resultados.py`) está em desenvolvimento.
 
 6. **Notebooks** (do início ao fim):
 
@@ -110,7 +117,7 @@ Na ordem de leitura:
 
 1. [`notebooks/01_problema_dados_preparacao.ipynb`](notebooks/01_problema_dados_preparacao.ipynb): problema, dados e preparação.
 2. [`notebooks/02_exploracao.ipynb`](notebooks/02_exploracao.ipynb): exploração (só com os dados de treino, até 2024).
-3. `notebooks/03_modelagem.ipynb`: método e validação (em desenvolvimento).
+3. [`notebooks/03_modelagem.ipynb`](notebooks/03_modelagem.ipynb): método e validação (só com os dados de treino, até 2024).
 4. `notebooks/04_resultados.ipynb`: resultados, limitações, conclusão e contribuições (em desenvolvimento).
 
 ## Principais resultados
@@ -138,7 +145,7 @@ data/interim/       agregado da coleta e manifesto dos arquivos usados
 data/processed/     séries das capitais e das UFs, composição das UFs e dicionário de dados
 app/                app em Streamlit (app.py, dados.py e uma página por arquivo em paginas/)
 notebooks/          um notebook por tópico
-reports/            relatório de qualidade (e, depois, as tabelas de resultados)
-src/                scripts do pipeline (config.py, bdgd.py, 1_coletar_bdgd.py, 2_preparar_series.py)
+reports/            relatório de qualidade e saídas da modelagem (validação, teste, previsões e coeficientes)
+src/                scripts do pipeline (config.py, bdgd.py, 1_coletar_bdgd.py, 2_preparar_series.py, 3_modelar.py)
                     e o protocolo de avaliação (avaliacao.py)
 ```
