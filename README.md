@@ -88,9 +88,10 @@ O projeto usa Python 3.14 e o [uv](https://docs.astral.sh/uv/). Todos os comando
    .venv/bin/streamlit run app/app.py
    ```
 
-   O app só lê os CSV de `data/processed/` e `reports/` e tem quatro páginas:
+   O app só lê os CSV de `data/processed/` e `reports/` e tem cinco páginas:
 
    - **Visão geral:** a pergunta, os dados, como ler as métricas e a situação dos resultados.
+   - **Exploração:** a sazonalidade por região e por unidade, o crescimento anual e quanto do consumo da UF fica na capital (só dados de treino).
    - **Capitais e estados:** a série de cada unidade, com os meses inválidos, as previsões, o erro de validação e os indicadores por ano.
    - **Comparação:** o ranking do MAPE e a comparação capital × UF.
    - **Qualidade dos dados:** os meses válidos, as regras aplicadas e a composição das UFs.
@@ -108,7 +109,7 @@ O projeto usa Python 3.14 e o [uv](https://docs.astral.sh/uv/). Todos os comando
 Na ordem de leitura:
 
 1. [`notebooks/01_problema_dados_preparacao.ipynb`](notebooks/01_problema_dados_preparacao.ipynb): problema, dados e preparação.
-2. `notebooks/02_exploracao.ipynb`: exploração (em desenvolvimento).
+2. [`notebooks/02_exploracao.ipynb`](notebooks/02_exploracao.ipynb): exploração (só com os dados de treino, até 2024).
 3. `notebooks/03_modelagem.ipynb`: método e validação (em desenvolvimento).
 4. `notebooks/04_resultados.ipynb`: resultados, limitações, conclusão e contribuições (em desenvolvimento).
 
@@ -139,4 +140,5 @@ app/                app em Streamlit (app.py, dados.py e uma página por arquivo
 notebooks/          um notebook por tópico
 reports/            relatório de qualidade (e, depois, as tabelas de resultados)
 src/                scripts do pipeline (config.py, bdgd.py, 1_coletar_bdgd.py, 2_preparar_series.py)
+                    e o protocolo de avaliação (avaliacao.py)
 ```
