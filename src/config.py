@@ -38,6 +38,7 @@ ARQ_SERIE_CAPITAIS = PASTA_PROCESSED / "serie_capitais.csv"
 ARQ_SERIE_UFS = PASTA_PROCESSED / "serie_ufs.csv"
 ARQ_COMPOSICAO_UF = PASTA_PROCESSED / "composicao_uf_ano.csv"
 ARQ_QUALIDADE = PASTA_REPORTS / "qualidade_preparacao.csv"
+PASTA_FIGURAS = RAIZ / "figures"
 
 # =============================================================================
 # Parâmetros da coleta
