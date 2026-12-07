@@ -1,5 +1,6 @@
-"""Página "Visão geral": a pergunta, os dados, como ler as métricas e a situação dos resultados."""
+"""Página "Visão geral": a pergunta, os dados, como ler as métricas e os resultados."""
 
+import pandas as pd
 import streamlit as st
 
 import dados
@@ -58,16 +59,53 @@ st.markdown(
 """
 )
 
-st.subheader("Situação dos resultados")
-expected = {
-    "metricas_validacao.csv": "métricas de validação (2022 a 2024)",
-    "previsoes.csv": "previsões mensais dos modelos",
-    "metricas_teste.csv": "métricas do teste cego (2025)",
-}
-for file, description in expected.items():
-    done = (dados.REPORTS / file).exists()
-    st.markdown(f"- {'✅' if done else '⏳'} `reports/{file}`: {description}")
-if not dados.test_released():
+validation, preview = dados.validation_metrics()
+test = dados.test_metrics()
+if preview or test is None:
+    st.subheader("Situação dos resultados")
+    expected = {
+        "metricas_validacao.csv": "métricas de validação (2022 a 2024)",
+        "previsoes.csv": "previsões mensais dos modelos",
+        "metricas_teste.csv": "métricas do teste cego (2025)",
+    }
+    for file, description in expected.items():
+        done = (dados.REPORTS / file).exists()
+        st.markdown(f"- {'✅' if done else '⏳'} `reports/{file}`: {description}")
     st.caption(
         "Enquanto o teste não for avaliado, o app mostra só os dados de treino (até 2024)."
+    )
+else:
+    # MAPE mediano de cada modelo, na validação e no teste cego, por nível
+    st.subheader("Resultados")
+    periods = {"Validação": validation, "Teste 2025": test}
+    level_names = {code: level for level, code in dados.LEVEL_CODES.items()}
+    results = (
+        pd.concat([table.assign(periodo=period) for period, table in periods.items()])
+        .assign(
+            coluna=lambda table: (
+                table["periodo"] + ", " + table["nivel"].map(level_names)
+            )
+        )
+        .pivot_table(index="modelo", columns="coluna", values="mape", aggfunc="median")
+        .reindex(
+            index=list(dados.MODEL_LABELS),
+            columns=[
+                f"{period}, {level}"
+                for period in periods
+                for level in dados.LEVEL_CODES
+            ],
+        )
+        .rename(index=dados.MODEL_LABELS)
+        .rename_axis(index="Modelo", columns=None)
+    )
+    st.dataframe(
+        results.style.highlight_min(axis=0, color="#A1C9F4").format(
+            precision=2, decimal=","
+        )
+    )
+    st.caption(
+        "MAPE mediano (%) das unidades avaliadas em cada ano; o menor de cada coluna está em "
+        "destaque. A validação cobre 2022 a 2024; o teste cego (2025) foi avaliado uma única vez, "
+        "com o `alpha` da Ridge travado na validação. As comparações pareadas (Wilcoxon) estão "
+        "no notebook 04."
     )

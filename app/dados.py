@@ -98,6 +98,11 @@ def validation_metrics():
     return metrics, False
 
 
+def test_metrics():
+    """Métricas do teste cego (2025), no mesmo formato, ou None enquanto ele não foi avaliado."""
+    return load_csv(REPORTS / "metricas_teste.csv")
+
+
 def unit_names(level):
     """Código IBGE, nome e UF de cada unidade do nível (para juntar às métricas)."""
     return load_series(level)[["cod_ibge", "nome", "uf"]].drop_duplicates()

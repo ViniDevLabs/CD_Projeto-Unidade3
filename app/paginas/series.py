@@ -1,6 +1,7 @@
 """Página "Capitais e estados": a série de uma unidade, com as previsões e as métricas dela."""
 
 import matplotlib.pyplot as plt
+import pandas as pd
 import streamlit as st
 
 import dados
@@ -61,12 +62,17 @@ st.caption(
     "Os meses inválidos ficam fora do treino e da avaliação."
 )
 
-# Métricas de validação da unidade (MAPE, %)
+# Métricas da unidade (MAPE, %): validação e, depois de avaliado, o teste cego
 metrics, preview = dados.validation_metrics()
+test = dados.test_metrics()
+if test is not None and not preview:
+    metrics = pd.concat([metrics, test])
 unit_metrics = metrics[
     (metrics["nivel"] == dados.LEVEL_CODES[level]) & (metrics["cod_ibge"] == code)
 ]
-st.subheader("Erro na validação (MAPE, %)")
+st.subheader("Erro por ano (MAPE, %)")
+if test is not None and not preview:
+    st.caption("2022 a 2024: validação; 2025: teste cego, avaliado uma única vez.")
 if preview:
     st.info(
         "Prévia com a referência sazonal. Os modelos aparecem aqui quando a modelagem gerar "
