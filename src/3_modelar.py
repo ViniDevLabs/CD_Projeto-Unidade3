@@ -127,9 +127,7 @@ def registrar_previsoes(nivel, cod_ibge, teste, modelo, previsto):
             "modelo": modelo,
             "kwh_previsto": float(valor),
         }
-        for ano, mes, valor in zip(
-            teste["ano"], teste["mes"], previsto, strict=True
-        )
+        for ano, mes, valor in zip(teste["ano"], teste["mes"], previsto, strict=True)
     ]
 
 
@@ -302,9 +300,7 @@ def rodar_validacao():
     alpha_escolhido = (
         pd.DataFrame(escolhidos)
         .sort_values("nivel", ignore_index=True)
-        .assign(
-            mape_mediano_validacao=lambda df: df["mape_mediano_validacao"].round(4)
-        )
+        .assign(mape_mediano_validacao=lambda df: df["mape_mediano_validacao"].round(4))
     )
     metricas_validacao = padronizar_metricas(
         pd.concat(metricas_partes, ignore_index=True)
